@@ -2,8 +2,12 @@
 
 Plan realizacije projekta:
 MILESTONE-1 - Osnovni sistem i referentna implementacija
+
+----------------------------------------------------------------------------------------------
 Cilj: Implementirati funkcionalan PID regulator koji periodično upravlja simuliranim objektom.
+---------------------------------------------------------------------------------------
   Zadaci:
+  -------------------------------------------
       1.1 Odabrati simulirani objekat (predlog DC motor).
       1.2 Definisati matematicki model objekta.
       1.3 Implementirati simulaciju objekta u C++.
@@ -29,6 +33,7 @@ MILESTONE-2 - Implementacija tehnika otpornosti na otkaz
 
   Rezultat 2.1: Sistem koji moze da detektuje vremenske anomalije i automatski restartuje radni proces. 
 
+        dsadasdasd
       
       
   
