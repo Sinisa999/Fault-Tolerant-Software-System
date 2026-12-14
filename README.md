@@ -1,5 +1,6 @@
 # Fault-Tolerant-Software-System
 
+-----------------------------------------------------------------
 Plan realizacije projekta:
 MILESTONE-1 - Osnovni sistem i referentna implementacija
 
@@ -21,7 +22,9 @@ Cilj: Implementirati funkcionalan PID regulator koji periodično upravlja simuli
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 MILESTONE-2 - Implementacija tehnika otpornosti na otkaz
+-----------------------------------------------------------------------------------------------------------------------------------------------------
   Zadaci:
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
       2.1 Watchdog timer - Timing checks
         - Impementirati radni proces koji izvrsava PID regulator.
         - Implementirati zaseban watchdog proces.
@@ -31,9 +34,24 @@ MILESTONE-2 - Implementacija tehnika otpornosti na otkaz
         - Parametrizovati vreme isteka watchdog tajmera.
         - Testirati ponasanje sistema u slucaju zaglavljivanja radnog procesa i prekoracenja vremena izvrsavanja.
 
+  -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
   Rezultat 2.1: Sistem koji moze da detektuje vremenske anomalije i automatski restartuje radni proces. 
 
-        dsadasdasd
-      
-      
+  ----------------------------------------------------------------------------------------------------------------------
+
+      2.2 Checkpoint and restart
+        - Definisati koje promenljive predstavljaju stanje sistema:
+          - Stanje PID regulatora (integralna i prethodna greška).
+          - Stanje simuliranog objekta.
+          - Redni broj iteracije.
+        - Implementirati čuvanje stanja sistema u checkpoint datoteku.
+        - Implementirati učitavanje prethodno sačuvanog stanja.
+        - Implementirati statički checkpoint.
+        - Implementirati dinamički checkpoint sa ekvidistantnim postavljanjem.
+        - Omogućiti parametrizaciju razmaka između checkpointa.
+        - Implementirati nastavak izvršavanja od poslednjeg ispravnog checkpointa.
+        
+  -------------------------------------------------------------
+  Rezultat 2.2: Sistem koji nakon restarta može da nastavi rad od prethodno sačuvanog stanja umesto da počne od početka.
   
