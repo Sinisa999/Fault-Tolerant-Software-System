@@ -1,1 +1,34 @@
 # Fault-Tolerant-Software-System
+
+Plan realizacije projekta:
+MILESTONE-1 - Osnovni sistem i referentna implementacija
+Cilj: Implementirati funkcionalan PID regulator koji periodično upravlja simuliranim objektom.
+  Zadaci:
+      1.1 Odabrati simulirani objekat (predlog DC motor).
+      1.2 Definisati matematicki model objekta.
+      1.3 Implementirati simulaciju objekta u C++.
+      1.4 Implementirati PID regulator u standardnom obliku.
+      1.5 Implementirati periodicno izvrsacanje regulatora.
+      1.6 Definisati ulazne parametre: zadatu vrednost (setpoint), pocetno stanje objekta i preiod izvrsavanja.
+      1.7 Implementirati belezenje rezultata (vreme, setpoint, izlaz objekta, upravljacki signal).
+      1.8 Testirati ponasanje sistema za nekoliko razlicitih ulaznih sekvenci.
+
+  Rezultat prvog milestone-a 1: Potpuno funkcionalna nezasticena verzija sistema koja ce predstavljati referentnu implementaciju za ostatak projekta.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+MILESTONE-2 - Implementacija tehnika otpornosti na otkaz
+  Zadaci:
+      2.1 Watchdog timer - Timing checks
+        - Impementirati radni proces koji izvrsava PID regulator.
+        - Implementirati zaseban watchdog proces.
+        - Omoguciti radnom procesu da nakon svake uspesno zavrsene iteracije posalje signal watchdog procesu.
+        - Implementirati detekciju isteka vremena.
+        - Omoguciti watchdog procesu da prekine i ponovo pokrene radni proces.
+        - Parametrizovati vreme isteka watchdog tajmera.
+        - Testirati ponasanje sistema u slucaju zaglavljivanja radnog procesa i prekoracenja vremena izvrsavanja.
+
+  Rezultat 2.1: Sistem koji moze da detektuje vremenske anomalije i automatski restartuje radni proces. 
+
+      
+      
+  
