@@ -50,6 +50,7 @@ public:
     std::uint64_t total_iterations() const { return total_iterations_; }
     SystemState state() const;
     void set_state(const SystemState& state);
+    void restore(const SystemState& state);
 
 private:
     IController& controller_;

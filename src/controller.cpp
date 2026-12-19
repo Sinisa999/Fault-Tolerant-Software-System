@@ -13,7 +13,8 @@ ControlLoop::ControlLoop(const Config& config, IController& controller):
       load_time_(config.load_time),
       total_iterations_(static_cast<std::uint64_t>(std::llround(config.duration / config.period))) 
 {
-    controller_.reset(setpoint_.at(0.0) - motor_.omega());
+    const double initial_error = setpoint_.at(0.0) - motor_.omega();
+    controller_.reset(std::isfinite(initial_error) ? initial_error : 0.0);
 }
 
 Sample ControlLoop::step() 
@@ -57,6 +58,12 @@ void ControlLoop::set_state(const SystemState& state)
     iteration_ = state.iteration;
     controller_.set_state(state.pid);
     motor_.set_state(state.motor);
+}
+
+void ControlLoop::restore(const SystemState& state)
+{
+    set_state(state);
+    controller_.restore(state.pid);
 }
 
 }

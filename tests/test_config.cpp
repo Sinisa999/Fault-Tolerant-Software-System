@@ -42,7 +42,14 @@ int main()
     CHECK_THROWS(parse({"--period", "nan"}), std::invalid_argument);
     CHECK_THROWS(parse({"--Kp", "1,5"}), std::invalid_argument);
     CHECK_THROWS(parse({"--u_min", "30"}), std::invalid_argument);
-    CHECK_THROWS(parse({"--protections", "watchdog"}), std::invalid_argument);
+    CHECK(parse({"--protections", "all"}).protections.to_string() ==
+          "watchdog,checkpoint,crc,recovery,validation");
+    CHECK(parse({"--protections", "recovery,watchdog"}).protections.to_string() == "watchdog,recovery");
+    CHECK_THROWS(parse({"--protections", "crc"}), std::invalid_argument);
+    CHECK_THROWS(parse({"--protections", "nesto"}), std::invalid_argument);
+    CHECK_THROWS(parse({"--checkpoint_interval", "2.5"}), std::invalid_argument);
+    CHECK_THROWS(parse({"--fault", "hang"}), std::invalid_argument);
+    CHECK_THROWS(parse({"--fault", "hang:-1"}), std::invalid_argument);
     CHECK_THROWS(parse({"--config", "ne_postoji.cfg"}), std::invalid_argument);
 
     std::ofstream(path) << "period 0.01\n";

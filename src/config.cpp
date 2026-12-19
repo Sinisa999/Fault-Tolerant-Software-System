@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "setpoint.hpp"
+#include "test_fault.hpp"
 
 namespace ftpid 
 {
@@ -43,6 +44,17 @@ const std::vector<NumberKey>& number_keys()
         {"Td", [](Config& c) -> double& { return c.pid.Td; }},
         {"u_min", [](Config& c) -> double& { return c.pid.u_min; }},
         {"u_max", [](Config& c) -> double& { return c.pid.u_max; }},
+        {"watchdog_timeout", [](Config& c) -> double& { return c.protection.watchdog_timeout; }},
+        {"watchdog_startup", [](Config& c) -> double& { return c.protection.watchdog_startup; }},
+        {"watchdog_max_restarts", [](Config& c) -> double& { return c.protection.watchdog_max_restarts; }},
+        {"checkpoint_interval", [](Config& c) -> double& { return c.protection.checkpoint_interval; }},
+        {"max_control_change", [](Config& c) -> double& { return c.protection.max_control_change; }},
+        {"setpoint_min", [](Config& c) -> double& { return c.protection.setpoint_min; }},
+        {"setpoint_max", [](Config& c) -> double& { return c.protection.setpoint_max; }},
+        {"setpoint_max_jump", [](Config& c) -> double& { return c.protection.setpoint_max_jump; }},
+        {"setpoint_confirm", [](Config& c) -> double& { return c.protection.setpoint_confirm; }},
+        {"sensor_max", [](Config& c) -> double& { return c.protection.sensor_max; }},
+        {"sensor_hold", [](Config& c) -> double& { return c.protection.sensor_hold; }},
     };
     return keys;
 }
@@ -59,6 +71,42 @@ void require(bool condition, const std::string& message)
     if (!condition) throw std::invalid_argument(message);
 }
 
+}
+
+Protections Protections::parse(const std::string& text)
+{
+    Protections result;
+    if (text == "none") return result;
+    if (text == "all") return {true, true, true, true, true};
+    std::stringstream stream(text);
+    std::string name;
+    require(!text.empty(), "protections: prazna lista");
+    while (std::getline(stream, name, ','))
+    {
+        name = trim(name);
+        if (name == "watchdog") result.watchdog = true;
+        else if (name == "checkpoint") result.checkpoint = true;
+        else if (name == "crc") result.crc = true;
+        else if (name == "recovery") result.recovery = true;
+        else if (name == "validation") result.validation = true;
+        else throw std::invalid_argument("protections: nepoznata zastita '" + name + "'");
+    }
+    return result;
+}
+
+std::string Protections::to_string() const
+{
+    std::string text;
+    const auto add = [&text](bool enabled, const char* name)
+    {
+        if (enabled) text += (text.empty() ? "" : ",") + std::string(name);
+    };
+    add(watchdog, "watchdog");
+    add(checkpoint, "checkpoint");
+    add(crc, "crc");
+    add(recovery, "recovery");
+    add(validation, "validation");
+    return text.empty() ? "none" : text;
 }
 
 void Config::set(const std::string& key, const std::string& value) 
@@ -88,9 +136,21 @@ void Config::set(const std::string& key, const std::string& value)
     } else if (key == "log") 
     {
         log = value;
-    } else if (key == "protections" || key == "fault") 
+    } else if (key == "protections")
     {
-        require(value == "none", key + ": '" + value + "' nije podrzano u referentnoj verziji");
+        protections = Protections::parse(value);
+    } else if (key == "checkpoint_mode")
+    {
+        require(value == "static" || value == "dynamic", "checkpoint_mode: static ili dynamic");
+        checkpoint_mode = value;
+    } else if (key == "resume")
+    {
+        require(value == "0" || value == "1", "resume: dozvoljeno je 0 ili 1");
+        resume = value == "1";
+    } else if (key == "fault")
+    {
+        TestFault(value, 0.0);
+        fault = value;
     } else 
     {
         throw std::invalid_argument("nepoznat parametar '" + key + "'");
@@ -131,6 +191,21 @@ void Config::validate() const
     require(motor.J > 0.0 && motor.L > 0.0, "J i L moraju biti > 0");
     require(pid.Ti >= 0.0 && pid.Td >= 0.0, "Ti i Td moraju biti >= 0");
     require(pid.u_min < pid.u_max, "u_min mora biti manje od u_max");
+
+    const ProtectionParams& p = protection;
+    require(!protections.crc || protections.checkpoint, "crc zahteva i checkpoint");
+    require(p.watchdog_timeout >= 0.001 && p.watchdog_startup >= 0.001,
+            "rokovi watchdog-a moraju biti >= 0.001");
+    require(!protections.watchdog || !realtime || p.watchdog_timeout > period,
+            "watchdog_timeout mora biti veci od perioda");
+    require(p.watchdog_max_restarts >= 0.0, "watchdog_max_restarts mora biti >= 0");
+    require(p.checkpoint_interval >= 1.0 && std::floor(p.checkpoint_interval) == p.checkpoint_interval,
+            "checkpoint_interval mora biti ceo broj >= 1");
+    require(p.max_control_change > 0.0, "max_control_change mora biti > 0");
+    require(p.setpoint_min < p.setpoint_max, "setpoint_min mora biti manje od setpoint_max");
+    require(p.setpoint_max_jump > 0.0 && p.setpoint_confirm >= 1.0 && p.sensor_max > 0.0 &&
+                p.sensor_hold >= 0.0,
+            "neispravna granica za proveru ulaza");
 }
 
 std::string Config::to_string() const 
@@ -146,7 +221,8 @@ std::string Config::to_string() const
     }
     out << "realtime = " << (realtime ? 1 : 0) << '\n'
         << "log = " << log << '\n'
-        << "protections = " << protections << '\n'
+        << "protections = " << protections.to_string() << '\n'
+        << "checkpoint_mode = " << checkpoint_mode << '\n'
         << "fault = " << fault << '\n';
     return out.str();
 }
@@ -187,6 +263,9 @@ std::string usage()
     return "Upotreba: ftpid [--config datoteka] [--kljuc vrednost | --kljuc=vrednost] ...\n\n"
            "Kljucevi i podrazumevane vrednosti:\n" +
            Config{}.to_string() +
+           "resume = 0\n"
+           "\nZastite: none, all ili lista: watchdog,checkpoint,crc,recovery,validation\n"
+           "Otkazi za proveru: none, hang:K, overrun:K, crash:K (K = iteracija)\n"
            "\nOblici za setpoint:\n"
            "  100                      konstanta\n"
            "  steps:0=50,2=120         skokovi (vreme=vrednost)\n"
