@@ -54,4 +54,38 @@ MILESTONE-2 - Implementacija tehnika otpornosti na otkaz
         
   -------------------------------------------------------------
   Rezultat 2.2: Sistem koji nakon restarta može da nastavi rad od prethodno sačuvanog stanja umesto da počne od početka.
+
+
+  -----------------------------------------------------------------------------------------------------------------------
+
+      2.3. CRC zaštita checkpointa
+    ☐ Odabrati CRC algoritam.
+    ☐ Implementirati izračunavanje CRC vrednosti prilikom čuvanja checkpointa.
+    ☐ Sačuvati CRC zajedno sa podacima checkpointa.
+    ☐ Implementirati proveru CRC vrednosti prilikom učitavanja.
+    ☐ U slučaju neispravnog CRC-a odbaciti checkpoint.
+    ☐ Omogućiti učitavanje prethodnog ispravnog checkpointa.
+  ------------------------------------------------------------------------------------------------------------  
+  Rezultat: Zaštita integriteta checkpointa i detekcija njegovog oštećenja.
+  ------------------------------------------------------------------------------------------------------------
+      2.4. Recovery blocks
+    ☐ Implementirati test prihvatljivosti rezultata primarnog PID algoritma.
+    ☐ Proveravati da li je upravljački signal u dozvoljenom opsegu.
+    ☐ Proveravati maksimalnu dozvoljenu promenu upravljačkog signala između iteracija.
+    ☐ Implementirati alternativnu verziju PID regulatora (predlog: inkrementalni PID).
+    ☐ U slučaju neuspešnog testa vratiti stanje iz checkpointa.
+    ☐ Ponoviti iteraciju korišćenjem alternativnog algoritma.
+    ☐ Testirati prihvatanje primarnog algoritma i aktiviranje alternativnog algoritma.
+   --------------------------------------------------------------------------------------------
+  Rezultat: Sistem koji odbacuje neprihvatljiv rezultat primarnog algoritma i pokušava oporavak alternativnom implementacijom.
+  ---------------------------------------------------------------------------------------------------------
+    2.5. Provera ulaza i obrada izuzetaka
+    ☐ Implementirati proveru opsega zadate vrednosti.
+    ☐ Detektovati nagle promene zadate vrednosti.
+    ☐ Detektovati nevalidna očitavanja senzora (NaN, beskonačnost i slično).
+    ☐ Definisati reakciju na svaki tip neispravnog ulaza.
+    ☐ Implementirati obradu izuzetaka.
+    ☐ Definisati bezbedno stanje sistema u slučaju greške.
+   ----------------------------------------------------------------------------------------------------------
+  Rezultat: Sistem koji detektuje neispravne ulaze i reaguje bez nekontrolisanog ponašanja.
   
